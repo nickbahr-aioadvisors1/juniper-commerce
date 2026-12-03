@@ -46,6 +46,15 @@ export default function HomePage() {
 
   return (
     <div>
+      {/* Demo framing */}
+      <Link href="/story" className="block bg-teal-600 hover:bg-teal-700 text-white transition-colors">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <span className="font-semibold">Juniper is a demo store for the onX standard.</span>
+          <span className="text-teal-50">See what happens after an AI agent hits buy, in 3 minutes.</span>
+          <span className="inline-flex items-center gap-1 font-semibold underline underline-offset-2">Play the story <ArrowRight className="w-4 h-4" /></span>
+        </div>
+      </Link>
+
       {/* Hero */}
       <section className="relative bg-gray-900 text-white overflow-hidden">
         <div className="absolute inset-0 opacity-30">
@@ -128,20 +137,20 @@ export default function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="bg-gray-900 rounded-2xl p-8 md:p-12 flex flex-col md:flex-row items-center gap-8">
           <div className="flex-1">
-            <p className="text-teal-400 text-sm font-medium uppercase tracking-wide mb-2">Powered by onX</p>
-            <h3 className="text-2xl font-bold text-white mb-3">Built on the Order Network eXchange Standard</h3>
+            <p className="text-teal-400 text-sm font-medium uppercase tracking-wide mb-2">Why this store exists</p>
+            <h3 className="text-2xl font-bold text-white mb-3">Agents can check out. The order still has to get done.</h3>
             <p className="text-gray-400 leading-relaxed">
-              This store is a reference implementation of the onX standard by the Commerce Operations Foundation.
-              Every order, fulfillment event, and inventory check flows through the standard 12 onX operations.
-              Connect via MCP, HTTP, or UCP.
+              UCP lets any AI agent shop Juniper&apos;s catalog and pay. After that, the order lives in the back office: order management,
+              three warehouses, carriers. onX, the Order Network eXchange from the Commerce Operations Foundation, is the open
+              standard that lets an agent, a marketplace or any channel get answers from those systems and change an order safely.
             </p>
           </div>
           <div className="flex flex-col gap-3 shrink-0">
-            <Link href="/conformance" className="inline-flex items-center gap-2 bg-teal-500 hover:bg-teal-600 text-white font-semibold px-6 py-3 rounded-lg transition-colors">
-              Run Conformance Tests
+            <Link href="/story" className="inline-flex items-center gap-2 bg-teal-500 hover:bg-teal-600 text-white font-semibold px-6 py-3 rounded-lg transition-colors">
+              Play the stories <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link href="/admin" className="inline-flex items-center gap-2 border border-white/30 hover:border-white text-white px-6 py-3 rounded-lg font-medium transition-colors">
-              Admin Dashboard
+            <Link href="/conformance" className="inline-flex items-center gap-2 border border-white/30 hover:border-white text-white px-6 py-3 rounded-lg font-medium transition-colors">
+              Run Conformance Tests
             </Link>
           </div>
         </div>

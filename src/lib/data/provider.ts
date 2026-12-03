@@ -88,6 +88,8 @@ export interface UpdateOrderInput {
     stateOrProvince: string; zipCodeOrPostalCode: string; country: string;
   };
   customFields?: Array<{ name: string; value: string }>;
+  /** Replace the order's line items (e.g. a size swap before picking). Totals are recalculated. */
+  lineItems?: Array<{ id?: string; sku: string; quantity: number }>;
 }
 
 export interface DataProvider {

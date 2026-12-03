@@ -26,6 +26,7 @@ export function NavBar() {
   }, []);
 
   const links = [
+    { href: '/story', label: 'The Story' },
     { href: '/products', label: 'Shop' },
     { href: '/playground', label: 'AI Playground' },
     { href: '/orders', label: 'Orders' },
@@ -51,7 +52,9 @@ export function NavBar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 rounded-md hover:bg-gray-50 transition-colors"
+                className={link.href === '/story'
+                  ? 'px-3 py-2 text-sm font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-md transition-colors'
+                  : 'px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 rounded-md hover:bg-gray-50 transition-colors'}
               >
                 {link.label}
               </Link>

@@ -9,6 +9,7 @@ import type {
   ReturnFilter, CreateOrderInput, CreateFulfillmentInput, CreateReturnInput,
   UpdateOrderInput,
 } from '../provider';
+import { repriceLines } from '../pricing';
 
 let pg: any;
 
@@ -346,6 +347,14 @@ export class PostgresProvider implements DataProvider {
     if (input.customFields) {
       const merged = [...(existing.customFields ?? []), ...input.customFields];
       sets.push(`custom_fields = $${idx}`); params.push(JSON.stringify(merged)); idx++;
+    }
+    if (input.lineItems?.length) {
+      const priced = repriceLines(existing.id, input.lineItems, existing.lineItems);
+      sets.push(`line_items = $${idx}`); params.push(JSON.stringify(priced.lineItems)); idx++;
+      sets.push(`sub_total_price = $${idx}`); params.push(priced.subTotalPrice); idx++;
+      sets.push(`order_tax = $${idx}`); params.push(priced.orderTax); idx++;
+      sets.push(`shipping_price = $${idx}`); params.push(priced.shippingPrice); idx++;
+      sets.push(`total_price = $${idx}`); params.push(priced.totalPrice); idx++;
     }
 
     params.push(input.orderId);

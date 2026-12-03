@@ -51,3 +51,4 @@ config.json
 
 # Docker volumes
 pgdata/
+tsconfig.tsbuildinfo

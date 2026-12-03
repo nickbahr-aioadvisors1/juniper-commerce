@@ -9,6 +9,7 @@ import type {
   ReturnFilter, CreateOrderInput, CreateFulfillmentInput, CreateReturnInput,
   UpdateOrderInput,
 } from '../provider';
+import { repriceLines } from '../pricing';
 import {
   products as seedProducts,
   productVariants as seedVariants,
@@ -33,7 +34,11 @@ interface SessionData {
   lastAccessed: number;
 }
 
-const sessions = new Map<string, SessionData>();
+// Keep one store per server process. Next.js bundles each API route
+// separately, so a plain module-level Map would give every route its own copy
+// (an order created by /api/ucp/checkout would be invisible to /api/onx/orders).
+const globalStore = globalThis as typeof globalThis & { __juniperMemorySessions?: Map<string, SessionData> };
+const sessions = globalStore.__juniperMemorySessions ??= new Map<string, SessionData>();
 const SESSION_TTL_MS = (parseInt(process.env.SESSION_TTL_MINUTES ?? '30', 10)) * 60 * 1000;
 
 let cleanupTimer: ReturnType<typeof setInterval> | null = null;
@@ -223,8 +228,10 @@ export class InMemoryProvider implements DataProvider {
     const idx = session.orders.findIndex(o => o.id === input.orderId);
     if (idx === -1) throw new Error(`Order ${input.orderId} not found`);
     const order = session.orders[idx];
+    const priced = input.lineItems?.length ? repriceLines(order.id, input.lineItems, order.lineItems) : undefined;
     session.orders[idx] = {
       ...order,
+      ...(priced ?? {}),
       ...(input.status && { status: input.status }),
       ...(input.orderNote !== undefined && { orderNote: input.orderNote }),
       ...(input.shippingAddress && { shippingAddress: { ...order.shippingAddress, ...input.shippingAddress } }),

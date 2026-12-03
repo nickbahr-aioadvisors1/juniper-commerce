@@ -9,6 +9,7 @@ import type {
   ReturnFilter, CreateOrderInput, CreateFulfillmentInput, CreateReturnInput,
   UpdateOrderInput,
 } from '../provider';
+import { repriceLines } from '../pricing';
 
 let db: any;
 
@@ -332,6 +333,14 @@ export class SQLiteProvider implements DataProvider {
     if (input.customFields) {
       const merged = [...(existing.customFields ?? []), ...input.customFields];
       sets.push('custom_fields = ?'); params.push(JSON.stringify(merged));
+    }
+    if (input.lineItems?.length) {
+      const priced = repriceLines(existing.id, input.lineItems, existing.lineItems);
+      sets.push('line_items = ?'); params.push(JSON.stringify(priced.lineItems));
+      sets.push('sub_total_price = ?'); params.push(priced.subTotalPrice);
+      sets.push('order_tax = ?'); params.push(priced.orderTax);
+      sets.push('shipping_price = ?'); params.push(priced.shippingPrice);
+      sets.push('total_price = ?'); params.push(priced.totalPrice);
     }
 
     params.push(input.orderId);

@@ -107,6 +107,7 @@ export async function updateOrderClient(input: {
     stateOrProvince: string; zipCodeOrPostalCode: string; country: string;
   };
   customFields?: Array<{ name: string; value: string }>;
+  lineItems?: Array<{ id?: string; sku: string; quantity: number }>;
 }): Promise<Order> {
   return defaultProvider.updateOrder(input);
 }
