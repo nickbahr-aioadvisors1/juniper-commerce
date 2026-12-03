@@ -5,10 +5,14 @@ import { Footer } from '@/components/layout/Footer';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Juniper Commerce — onX Reference Application',
-  description: 'Professional outdoor gear powered by the onX Order Network eXchange standard',
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: 'Juniper Commerce — onX Reference Application',
+    description: 'Professional outdoor gear powered by the onX Order Network eXchange standard',
+    // NOINDEX=true keeps a hosted demo out of search results
+    ...(process.env.NOINDEX === 'true' && { robots: { index: false, follow: false } }),
+  };
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
