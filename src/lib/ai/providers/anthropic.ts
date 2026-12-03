@@ -5,7 +5,7 @@ const MAX_ITERATIONS = 8;
 
 export class AnthropicProvider implements LLMProvider {
   name = 'Anthropic';
-  model = 'claude-sonnet-4-20250514';
+  model = process.env.ANTHROPIC_MODEL || 'claude-opus-5-5';
   supportsToolCalling = true;
 
   private apiKey: string;
@@ -35,6 +35,7 @@ export class AnthropicProvider implements LLMProvider {
 
     let result = await this.callApi(anthropicMessages, anthropicTools, systemPrompt);
     let iterations = 0;
+    if (result?.type === 'error') throw new Error(`Anthropic API: ${result.error?.message ?? 'request failed'}`);
 
     while (result.stop_reason === 'tool_use' && iterations < MAX_ITERATIONS) {
       iterations++;
@@ -64,9 +65,18 @@ export class AnthropicProvider implements LLMProvider {
       ];
 
       result = await this.callApi(anthropicMessages, anthropicTools, systemPrompt);
+      if (result?.type === 'error') throw new Error(`Anthropic API: ${result.error?.message ?? 'request failed'}`);
     }
 
-    const reply = result.content?.find((b: any) => b.type === 'text')?.text ?? 'No response';
+    if (result.stop_reason === 'refusal') {
+      return { reply: 'The model declined this request. Try rephrasing it.', toolCalls };
+    }
+    const text = (result.content ?? [])
+      .filter((b: any) => b.type === 'text')
+      .map((b: any) => b.text)
+      .join('\n')
+      .trim();
+    const reply = text || 'No response';
     return { reply, toolCalls };
   }
 
@@ -77,10 +87,13 @@ export class AnthropicProvider implements LLMProvider {
         'Content-Type': 'application/json',
         'x-api-key': this.apiKey,
         'anthropic-version': '2023-06-01',
+        // Re-run on a fallback model if a safety classifier declines the request
+        'anthropic-beta': 'server-side-fallback-2026-07-01',
       },
       body: JSON.stringify({
         model: this.model,
-        max_tokens: 2048,
+        max_tokens: 16000,
+        fallbacks: 'default',
         system,
         tools,
         messages,
