@@ -2,6 +2,8 @@
 // Public systems are what any shopper's agent can reach. Private systems sit
 // behind the merchant's firewall; onX is the one language they share.
 
+import { locationName } from '@/lib/data/locations';
+
 export type SystemId =
   | 'agent'
   | 'ucp'
@@ -25,7 +27,7 @@ export const SYSTEMS: Record<SystemId, SystemInfo> = {
   payment: { id: 'payment', name: 'Payment', detail: 'AP2, wallet or card processor', zone: 'public' },
   onx: { id: 'onx', name: 'onX', detail: 'One language for the back office', zone: 'private' },
   oms: { id: 'oms', name: 'Order management', detail: 'OMS: the order of record', zone: 'private' },
-  wms: { id: 'wms', name: 'Warehouses and 3PLs', detail: 'Portland, Denver, Asheville', zone: 'private' },
+  wms: { id: 'wms', name: 'Warehouses and stores', detail: '3 warehouses, 3 stores', zone: 'private' },
   carrier: { id: 'carrier', name: 'Carriers', detail: 'UPS, FedEx, USPS', zone: 'private' },
   support: { id: 'support', name: 'Customer service', detail: 'Tickets, emails, phone calls', zone: 'private' },
 };
@@ -40,5 +42,5 @@ export const WAREHOUSES: Record<string, { name: string; place: string }> = {
 };
 
 export function warehouseName(locationId: string): string {
-  return WAREHOUSES[locationId]?.name ?? locationId;
+  return locationName(locationId);
 }

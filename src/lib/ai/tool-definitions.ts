@@ -199,6 +199,59 @@ export const ONX_TOOLS: ToolDefinition[] = [
       required: ['orderId', 'outcome', 'returnLineItems'],
     },
   },
+  {
+    name: 'get_fulfillment_options',
+    description: 'UCP front door: before buying, ask how the cart can reach the shopper. The merchant checks stock at every warehouse and store through onX and returns ship-to-home, pick-up-in-store and same-day courier options, each with the location, fee and an honest delivery promise.',
+    parameters: {
+      type: 'object',
+      properties: {
+        items: {
+          type: 'array',
+          items: { type: 'object', properties: { sku: { type: 'string' }, quantity: { type: 'number' } }, required: ['sku', 'quantity'] },
+        },
+        destination: {
+          type: 'object',
+          properties: { zip: { type: 'string', description: "Shopper's US zip code" } },
+          required: ['zip'],
+        },
+        channel: { type: 'string', description: 'Where the shopper is buying: chatgpt, gemini, perplexity, amazon, walmart, target, doordash, website, store' },
+      },
+      required: ['items', 'destination'],
+    },
+  },
+  {
+    name: 'place_order',
+    description: "UCP checkout: place the order with the fulfillment method the shopper chose (ship, pickup or same_day). The merchant re-checks the promise, creates the onX sales order tagged with the channel, and returns the order number and promise. Only call this after the shopper has agreed to the item, price and delivery option.",
+    parameters: {
+      type: 'object',
+      properties: {
+        channel: { type: 'string', description: 'Where the shopper is buying (same ids as get_fulfillment_options)' },
+        customer: {
+          type: 'object',
+          properties: { email: { type: 'string' }, firstName: { type: 'string' }, lastName: { type: 'string' } },
+          required: ['email', 'firstName', 'lastName'],
+        },
+        items: {
+          type: 'array',
+          items: { type: 'object', properties: { sku: { type: 'string' }, quantity: { type: 'number' } }, required: ['sku', 'quantity'] },
+        },
+        shippingAddress: {
+          type: 'object',
+          properties: {
+            address1: { type: 'string' }, city: { type: 'string' }, stateOrProvince: { type: 'string' },
+            zipCodeOrPostalCode: { type: 'string' }, country: { type: 'string' },
+          },
+          required: ['address1', 'city', 'stateOrProvince', 'zipCodeOrPostalCode', 'country'],
+        },
+        fulfillment: {
+          type: 'object',
+          properties: { method: { type: 'string', enum: ['ship', 'pickup', 'same_day'] } },
+          required: ['method'],
+        },
+      },
+      required: ['channel', 'customer', 'items', 'shippingAddress', 'fulfillment'],
+    },
+  },
 ];
 
 export const TOOL_TO_ENDPOINT: Record<string, { path: string; method: string }> = {
@@ -214,6 +267,8 @@ export const TOOL_TO_ENDPOINT: Record<string, { path: string; method: string }> 
   fulfill_order:        { path: '/api/onx/fulfillments', method: 'POST' },
   cancel_order:         { path: '/api/onx/orders/cancel', method: 'POST' },
   create_return:        { path: '/api/onx/returns', method: 'POST' },
+  get_fulfillment_options: { path: '/api/ucp/fulfillment/options', method: 'POST' },
+  place_order:          { path: '/api/ucp/checkout', method: 'POST' },
 };
 
 export const SYSTEM_PROMPT = `You are the Juniper Commerce AI assistant. You help with commerce operations using the onX standard tools.
@@ -244,11 +299,13 @@ RULES:
 - ONLY answer commerce-related questions. For anything else, redirect: "I'm the Juniper Commerce assistant. I can help you browse outdoor gear, check inventory, or look up orders."
 - Never fabricate product names, prices, or stock levels — always use tool results.
 
-AVAILABLE TOOLS (11 of 12 onX standard operations):
+AVAILABLE TOOLS (11 of 12 onX standard operations, plus 2 UCP front-door tools):
 Queries: get_products, get_product_variants, get_inventory, get_orders, get_customers, get_fulfillments, get_returns
 Actions: create_sales_order, fulfill_order, cancel_order, create_return
 
 Product categories: Footwear, Packs & Bags, Shelter, Apparel, Accessories, Sleep
-Warehouses: WH001 (Portland), WH002 (Denver), WH003 (Asheville)
+Fulfillment network: warehouses WH001 (Portland), WH002 (Denver), WH003 (Asheville); stores ST-BKN (Juniper Brooklyn), ST-CHI (Juniper Chicago), ST-SF (Juniper San Francisco). Stores can ship, hold for pickup, or hand off to a same-day courier.
+
+BUYING (UCP front door tools): get_fulfillment_options shows ship / pickup / same-day choices for a cart and zip code. place_order checks out with the chosen method. Always quote options before placing an order, and never place an order the shopper hasn't agreed to.
 
 This store runs on the onX (Order Network eXchange) standard. Every tool call hits a real onX API endpoint.`;

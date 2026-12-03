@@ -84,6 +84,10 @@ export async function createSalesOrder(input: {
   };
   currency?: string;
   orderNote?: string;
+  orderSource?: string;
+  shippingClass?: string;
+  shippingPrice?: number;
+  customFields?: Array<{ name: string; value: string }>;
 }): Promise<Order> {
   return defaultProvider.createOrder(input);
 }
@@ -94,6 +98,9 @@ export async function fulfillOrderClient(input: {
   carrier: string;
   shippingClass?: string;
   lineItems?: Array<{ sku: string; quantity: number }>;
+  locationId?: string;
+  status?: string;
+  expectedDeliveryDate?: string;
 }): Promise<Fulfillment> {
   return defaultProvider.createFulfillment(input);
 }

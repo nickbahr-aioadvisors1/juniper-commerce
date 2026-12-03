@@ -2,7 +2,7 @@ import { InventoryItem } from '@/types/onx';
 
 const tenantId = 'juniper_001';
 
-// All SKUs with inventory across warehouses
+// All SKUs with inventory across warehouses (stores are added below)
 const skuInventory: Record<string, Record<string, { onHand: number; unavailable: number }>> = {
   // Trail Runner Pro
   'TRP-08': { WH001: { onHand: 24, unavailable: 2 }, WH002: { onHand: 18, unavailable: 0 }, WH003: { onHand: 10, unavailable: 1 } },
@@ -109,6 +109,31 @@ const skuInventory: Record<string, Record<string, { onHand: number; unavailable:
   'ISP-REG': { WH001: { onHand: 22, unavailable: 1 }, WH002: { onHand: 18, unavailable: 0 }, WH003: { onHand: 10, unavailable: 0 } },
   'ISP-LNG': { WH001: { onHand: 16, unavailable: 0 }, WH002: { onHand: 12, unavailable: 1 }, WH003: { onHand: 8, unavailable: 0 } },
 };
+
+// Store stock (Juniper Brooklyn, Chicago, San Francisco). Stores carry a few
+// units of most items. The SKUs used on /omnichannel are set by hand so each
+// shopper sees a different, realistic answer.
+const STORES = ['ST-BKN', 'ST-CHI', 'ST-SF'] as const;
+const storeOverrides: Record<string, Partial<Record<(typeof STORES)[number], number>>> = {
+  'WPB-08': { 'ST-BKN': 2, 'ST-CHI': 0, 'ST-SF': 1 },   // boots, size 8: Brooklyn has two
+  'SP45-SG': { 'ST-BKN': 0, 'ST-CHI': 0, 'ST-SF': 0 },  // Slate Gray pack: Portland warehouse only
+  'RJ-M': { 'ST-BKN': 0, 'ST-CHI': 4, 'ST-SF': 2 },     // jacket, M: sold out in Brooklyn
+  'HL350-BK': { 'ST-BKN': 6, 'ST-CHI': 5, 'ST-SF': 4 }, // headlamp: everywhere
+};
+
+function storeUnits(sku: string, store: string): number {
+  const fixed = storeOverrides[sku]?.[store as (typeof STORES)[number]];
+  if (fixed !== undefined) return fixed;
+  let h = 0;
+  for (const c of sku + store) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % 4; // 0-3 units
+}
+
+for (const sku of Object.keys(skuInventory)) {
+  for (const store of STORES) {
+    skuInventory[sku][store] = { onHand: storeUnits(sku, store), unavailable: 0 };
+  }
+}
 
 function buildInventoryItems(): InventoryItem[] {
   const items: InventoryItem[] = [];

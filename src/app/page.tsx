@@ -47,11 +47,11 @@ export default function HomePage() {
   return (
     <div>
       {/* Demo framing */}
-      <Link href="/story" className="block bg-teal-600 hover:bg-teal-700 text-white transition-colors">
+      <Link href="/omnichannel" className="block bg-teal-600 hover:bg-teal-700 text-white transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <span className="font-semibold">Juniper is a demo store for the onX standard.</span>
-          <span className="text-teal-50">See what happens after an AI agent hits buy, in 3 minutes.</span>
-          <span className="inline-flex items-center gap-1 font-semibold underline underline-offset-2">Play the story <ArrowRight className="w-4 h-4" /></span>
+          <span className="text-teal-50">Buy in ChatGPT, Gemini, Amazon, DoorDash or a store, and watch it reach the doorstep.</span>
+          <span className="inline-flex items-center gap-1 font-semibold underline underline-offset-2">Try the live demo <ArrowRight className="w-4 h-4" /></span>
         </div>
       </Link>
 
@@ -141,13 +141,16 @@ export default function HomePage() {
             <h3 className="text-2xl font-bold text-white mb-3">Agents can check out. The order still has to get done.</h3>
             <p className="text-gray-400 leading-relaxed">
               UCP lets any AI agent shop Juniper&apos;s catalog and pay. After that, the order lives in the back office: order management,
-              three warehouses, carriers. onX, the Order Network eXchange from the Commerce Operations Foundation, is the open
+              three warehouses, three stores, carriers and couriers. onX, the Order Network eXchange from the Commerce Operations Foundation, is the open
               standard that lets an agent, a marketplace or any channel get answers from those systems and change an order safely.
             </p>
           </div>
           <div className="flex flex-col gap-3 shrink-0">
-            <Link href="/story" className="inline-flex items-center gap-2 bg-teal-500 hover:bg-teal-600 text-white font-semibold px-6 py-3 rounded-lg transition-colors">
-              Play the stories <ArrowRight className="w-4 h-4" />
+            <Link href="/omnichannel" className="inline-flex items-center gap-2 bg-teal-500 hover:bg-teal-600 text-white font-semibold px-6 py-3 rounded-lg transition-colors">
+              Order from anywhere <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link href="/story" className="inline-flex items-center gap-2 border border-white/30 hover:border-white text-white px-6 py-3 rounded-lg font-medium transition-colors">
+              Play the stories
             </Link>
             <Link href="/conformance" className="inline-flex items-center gap-2 border border-white/30 hover:border-white text-white px-6 py-3 rounded-lg font-medium transition-colors">
               Run Conformance Tests

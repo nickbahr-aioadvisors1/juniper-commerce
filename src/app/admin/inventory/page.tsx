@@ -60,6 +60,7 @@ export default async function InventoryPage() {
               <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-5 py-3.5">WH001</th>
               <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-5 py-3.5">WH002</th>
               <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-5 py-3.5">WH003</th>
+              <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-5 py-3.5">Stores</th>
               <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-5 py-3.5">Status</th>
             </tr>
           </thead>
@@ -68,6 +69,7 @@ export default async function InventoryPage() {
               const wh001 = byLocation.find(i => i.locationId === 'WH001')?.available ?? 0;
               const wh002 = byLocation.find(i => i.locationId === 'WH002')?.available ?? 0;
               const wh003 = byLocation.find(i => i.locationId === 'WH003')?.available ?? 0;
+              const stores = byLocation.filter(i => i.locationId.startsWith('ST-')).reduce((s, i) => s + (i.available ?? 0), 0);
               return (
                 <tr key={sku} className={`hover:bg-gray-50/50 transition-colors ${isLow ? 'bg-amber-50/30' : ''}`}>
                   <td className="px-5 py-3.5 font-mono text-sm font-medium text-teal-700">{sku}</td>
@@ -78,6 +80,7 @@ export default async function InventoryPage() {
                   <td className="px-5 py-3.5 text-sm text-gray-600">{wh001}</td>
                   <td className="px-5 py-3.5 text-sm text-gray-600">{wh002}</td>
                   <td className="px-5 py-3.5 text-sm text-gray-600">{wh003}</td>
+                  <td className="px-5 py-3.5 text-sm text-gray-600">{stores}</td>
                   <td className="px-5 py-3.5">
                     {totalAvailable === 0
                       ? <span className="badge bg-red-100 text-red-800">Out of Stock</span>

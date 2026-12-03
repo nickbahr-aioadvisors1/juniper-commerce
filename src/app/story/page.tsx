@@ -53,6 +53,9 @@ export default function StoryIndex() {
             <Link href={`/story/${lead.id}`} className="btn-primary">
               <Play className="w-4 h-4" /> Play &ldquo;{lead.title}&rdquo; ({lead.minutes} min)
             </Link>
+            <Link href="/omnichannel" className="inline-flex items-center gap-2 bg-white text-[#1a1a2e] hover:bg-teal-50 px-6 py-3 rounded-lg font-semibold">
+              Try it live: order from anywhere <ArrowRight className="w-4 h-4" />
+            </Link>
             <a href="#who" className="inline-flex items-center gap-2 border border-white/30 hover:border-white text-white px-6 py-3 rounded-lg font-medium">
               Who it&apos;s for
             </a>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getOrderClient, getFulfillmentsClient } from '@/lib/onx-client';
+import { locationName } from '@/lib/data/locations';
 
 export async function GET(req: NextRequest) {
   return handleFulfillment(req);
@@ -35,6 +36,9 @@ async function handleFulfillment(req: NextRequest) {
       orderId: order.id,
       orderNumber: order.name ?? order.id,
       status: order.status,
+      channel: order.orderSource,
+      fulfillmentMethod: order.customFields?.find(f => f.name === 'fulfillment_method')?.value,
+      promise: order.customFields?.find(f => f.name === 'promise')?.value,
       fulfillments: fulfillments.map(f => ({
         id: f.id,
         status: f.status,
@@ -42,6 +46,7 @@ async function handleFulfillment(req: NextRequest) {
         shippingClass: f.shippingClass,
         trackingNumbers: f.trackingNumbers,
         estimatedDelivery: f.expectedDeliveryDate,
+        fromLocation: f.locationId ? { id: f.locationId, name: locationName(f.locationId) } : undefined,
         items: f.lineItems.map(li => ({ sku: li.sku, quantity: li.quantity })),
         createdAt: f.createdAt,
         updatedAt: f.updatedAt,

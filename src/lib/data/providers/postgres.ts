@@ -307,8 +307,9 @@ export class PostgresProvider implements DataProvider {
 
     const subTotalPrice = lineItems.reduce((s, li) => s + (li.totalPrice ?? 0), 0);
     const orderTax = Math.round(subTotalPrice * 0.0875 * 100) / 100;
-    const shippingPrice = subTotalPrice >= 150 ? 0 : 9.99;
-    const totalPrice = subTotalPrice + orderTax + shippingPrice;
+    const shippingPrice = input.shippingPrice ?? (subTotalPrice >= 150 ? 0 : 9.99);
+    const totalPrice = Math.round((subTotalPrice + orderTax + shippingPrice) * 100) / 100;
+    const source = input.orderSource ?? 'website';
 
     const customerData = {
       id: `cust_${Date.now()}`, createdAt: now, updatedAt: now,
@@ -323,7 +324,7 @@ export class PostgresProvider implements DataProvider {
        JSON.stringify({ ...input.shippingAddress, firstName: input.customer.firstName, lastName: input.customer.lastName }),
        JSON.stringify({ ...input.shippingAddress, firstName: input.customer.firstName, lastName: input.customer.lastName }),
        input.currency ?? 'USD', subTotalPrice, orderTax, shippingPrice, totalPrice,
-       input.orderNote, 'website', JSON.stringify([{ name: 'source', value: 'website' }]), 'paid']
+       input.orderNote, source, JSON.stringify([{ name: 'source', value: source }, ...(input.customFields ?? [])]), 'paid']
     );
 
     return (await this.getOrderById(id))!;
@@ -395,7 +396,8 @@ export class PostgresProvider implements DataProvider {
 
     const id = `ful_${Date.now()}`;
     const now = new Date().toISOString();
-    const expectedDelivery = new Date(Date.now() + 5 * 86400000).toISOString();
+    const expectedDelivery = input.expectedDeliveryDate ?? new Date(Date.now() + 5 * 86400000).toISOString();
+    const status = input.status ?? 'shipped';
 
     const lineItems = (input.lineItems ?? order.lineItems).map(li => ({ sku: li.sku, quantity: li.quantity }));
 
@@ -403,11 +405,11 @@ export class PostgresProvider implements DataProvider {
       `INSERT INTO fulfillments (id, created_at, updated_at, tenant_id, order_id, tracking_numbers, line_items, status, shipping_carrier, shipping_class, shipping_address, expected_delivery_date, location_id)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
       [id, now, now, 'juniper_001', input.orderId, JSON.stringify(input.trackingNumbers),
-       JSON.stringify(lineItems), 'shipped', input.carrier, input.shippingClass ?? 'Ground',
-       JSON.stringify(order.shippingAddress), expectedDelivery, 'WH001']
+       JSON.stringify(lineItems), status, input.carrier, input.shippingClass ?? 'Ground',
+       JSON.stringify(order.shippingAddress), expectedDelivery, input.locationId ?? 'WH001']
     );
 
-    await this.pool.query('UPDATE orders SET status = $1, updated_at = $2 WHERE id = $3', ['shipped', now, input.orderId]);
+    await this.pool.query('UPDATE orders SET status = $1, updated_at = $2 WHERE id = $3', [status, now, input.orderId]);
 
     const res = await this.pool.query('SELECT * FROM fulfillments WHERE id = $1', [id]);
     return rowToFulfillment(res.rows[0]);

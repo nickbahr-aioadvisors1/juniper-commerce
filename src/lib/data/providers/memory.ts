@@ -174,8 +174,8 @@ export class InMemoryProvider implements DataProvider {
 
     const subTotalPrice = lineItems.reduce((s, li) => s + (li.totalPrice ?? 0), 0);
     const orderTax = Math.round(subTotalPrice * 0.0875 * 100) / 100;
-    const shippingPrice = subTotalPrice >= 150 ? 0 : 9.99;
-    const totalPrice = subTotalPrice + orderTax + shippingPrice;
+    const shippingPrice = input.shippingPrice ?? (subTotalPrice >= 150 ? 0 : 9.99);
+    const totalPrice = Math.round((subTotalPrice + orderTax + shippingPrice) * 100) / 100;
 
     const order: Order = {
       id,
@@ -186,7 +186,8 @@ export class InMemoryProvider implements DataProvider {
       name: orderName,
       status: 'confirmed',
       paymentStatus: 'paid',
-      orderSource: 'website',
+      orderSource: input.orderSource ?? 'website',
+      ...(input.shippingClass && { shippingClass: input.shippingClass }),
       customer: {
         id: `cust_${Date.now()}`,
         createdAt: now,
@@ -216,7 +217,7 @@ export class InMemoryProvider implements DataProvider {
       shippingPrice,
       totalPrice,
       orderNote: input.orderNote,
-      customFields: [{ name: 'source', value: 'website' }],
+      customFields: [{ name: 'source', value: input.orderSource ?? 'website' }, ...(input.customFields ?? [])],
     };
 
     session.orders.push(order);
@@ -271,7 +272,8 @@ export class InMemoryProvider implements DataProvider {
 
     const id = `ful_${Date.now()}`;
     const now = new Date().toISOString();
-    const expectedDelivery = new Date(Date.now() + 5 * 86400000).toISOString();
+    const expectedDelivery = input.expectedDeliveryDate ?? new Date(Date.now() + 5 * 86400000).toISOString();
+    const status = input.status ?? 'shipped';
 
     const fulfillment: Fulfillment = {
       id,
@@ -279,7 +281,7 @@ export class InMemoryProvider implements DataProvider {
       updatedAt: now,
       tenantId: 'juniper_001',
       orderId: input.orderId,
-      status: 'shipped',
+      status,
       trackingNumbers: input.trackingNumbers,
       shippingCarrier: input.carrier,
       shippingClass: input.shippingClass ?? 'Ground',
@@ -289,14 +291,14 @@ export class InMemoryProvider implements DataProvider {
         quantity: li.quantity,
       })),
       shippingAddress: order.shippingAddress,
-      locationId: 'WH001',
+      locationId: input.locationId ?? 'WH001',
     };
 
     session.fulfillments.push(fulfillment);
 
     const orderIdx = session.orders.findIndex(o => o.id === input.orderId);
     if (orderIdx !== -1) {
-      session.orders[orderIdx] = { ...session.orders[orderIdx], status: 'shipped', updatedAt: now };
+      session.orders[orderIdx] = { ...session.orders[orderIdx], status, updatedAt: now };
     }
 
     return fulfillment;

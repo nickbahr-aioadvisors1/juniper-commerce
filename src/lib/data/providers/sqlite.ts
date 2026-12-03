@@ -299,8 +299,9 @@ export class SQLiteProvider implements DataProvider {
 
     const subTotalPrice = lineItems.reduce((s, li) => s + (li.totalPrice ?? 0), 0);
     const orderTax = Math.round(subTotalPrice * 0.0875 * 100) / 100;
-    const shippingPrice = subTotalPrice >= 150 ? 0 : 9.99;
-    const totalPrice = subTotalPrice + orderTax + shippingPrice;
+    const shippingPrice = input.shippingPrice ?? (subTotalPrice >= 150 ? 0 : 9.99);
+    const totalPrice = Math.round((subTotalPrice + orderTax + shippingPrice) * 100) / 100;
+    const source = input.orderSource ?? 'website';
 
     const customerData = { id: `cust_${Date.now()}`, createdAt: now, updatedAt: now, tenantId: 'juniper_001', ...input.customer };
     const addr = { ...input.shippingAddress, firstName: input.customer.firstName, lastName: input.customer.lastName };
@@ -311,7 +312,7 @@ export class SQLiteProvider implements DataProvider {
     ).run(id, orderName, now, now, 'juniper_001', orderName, 'confirmed', customerData.id,
       JSON.stringify(customerData), JSON.stringify(lineItems), JSON.stringify(addr), JSON.stringify(addr),
       input.currency ?? 'USD', subTotalPrice, orderTax, shippingPrice, totalPrice,
-      input.orderNote, 'website', JSON.stringify([{ name: 'source', value: 'website' }]), 'paid');
+      input.orderNote, source, JSON.stringify([{ name: 'source', value: source }, ...(input.customFields ?? [])]), 'paid');
 
     return (await this.getOrderById(id))!;
   }
@@ -378,17 +379,18 @@ export class SQLiteProvider implements DataProvider {
 
     const id = `ful_${Date.now()}`;
     const now = new Date().toISOString();
-    const expectedDelivery = new Date(Date.now() + 5 * 86400000).toISOString();
+    const expectedDelivery = input.expectedDeliveryDate ?? new Date(Date.now() + 5 * 86400000).toISOString();
+    const status = input.status ?? 'shipped';
     const lineItems = (input.lineItems ?? order.lineItems).map(li => ({ sku: li.sku, quantity: li.quantity }));
 
     this.db.prepare(
       `INSERT INTO fulfillments (id, created_at, updated_at, tenant_id, order_id, tracking_numbers, line_items, status, shipping_carrier, shipping_class, shipping_address, expected_delivery_date, location_id)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
     ).run(id, now, now, 'juniper_001', input.orderId, JSON.stringify(input.trackingNumbers),
-      JSON.stringify(lineItems), 'shipped', input.carrier, input.shippingClass ?? 'Ground',
-      JSON.stringify(order.shippingAddress), expectedDelivery, 'WH001');
+      JSON.stringify(lineItems), status, input.carrier, input.shippingClass ?? 'Ground',
+      JSON.stringify(order.shippingAddress), expectedDelivery, input.locationId ?? 'WH001');
 
-    this.db.prepare('UPDATE orders SET status = ?, updated_at = ? WHERE id = ?').run('shipped', now, input.orderId);
+    this.db.prepare('UPDATE orders SET status = ?, updated_at = ? WHERE id = ?').run(status, now, input.orderId);
 
     const row = this.db.prepare('SELECT * FROM fulfillments WHERE id = ?').get(id);
     return rowToFulfillment(row);

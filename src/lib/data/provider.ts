@@ -54,6 +54,13 @@ export interface CreateOrderInput {
   };
   currency?: string;
   orderNote?: string;
+  /** Where the order came from: chatgpt, gemini, amazon, doordash, website, store... */
+  orderSource?: string;
+  /** How it will be fulfilled: Ground, Pickup, Same day... */
+  shippingClass?: string;
+  /** Delivery fee quoted at checkout. Defaults to free over $150, else $9.99. */
+  shippingPrice?: number;
+  customFields?: Array<{ name: string; value: string }>;
 }
 
 export interface CreateFulfillmentInput {
@@ -62,6 +69,11 @@ export interface CreateFulfillmentInput {
   carrier: string;
   shippingClass?: string;
   lineItems?: Array<{ sku: string; quantity: number }>;
+  /** Warehouse or store that fulfills it. Defaults to WH001. */
+  locationId?: string;
+  /** Fulfillment status, also applied to the order. Defaults to shipped. */
+  status?: string;
+  expectedDeliveryDate?: string;
 }
 
 export interface CreateReturnInput {
