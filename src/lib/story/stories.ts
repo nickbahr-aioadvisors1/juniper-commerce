@@ -214,7 +214,7 @@ const sizeSwap: Story = {
       title: 'With onX',
       mode: 'onx',
       chat: [
-        { who: 'agent', text: ctx => `Good news: it hasn’t been packed yet. I switched it to a size 8 from the ${ctx.size8From ?? 'East warehouse'}. Same price, still arriving by ${ctx.eta ?? 'next week'}.` },
+        { who: 'agent', text: ctx => `Good news: it hasn’t been packed yet. I switched it to a size 8 from the ${ctx.size8From ?? 'Asheville warehouse'}. Same price, still arriving by ${ctx.eta ?? 'next week'}.` },
         { who: 'shopper', text: 'Perfect. Thank you.' },
       ],
       caption:
@@ -233,8 +233,9 @@ const sizeSwap: Story = {
           path: () => '/api/onx/inventory?sku=WPB-08',
           capture: (res, ctx) => {
             const rows = availabilityByLocation(res);
-            const east = rows.find(r => r.locationId === 'WH001' && r.available > 0);
-            const best = east ?? [...rows].sort((a, b) => b.available - a.available)[0];
+            // Asheville is the closest warehouse to a Brooklyn shopper
+            const near = rows.find(r => r.locationId === 'WH003' && r.available > 0);
+            const best = near ?? [...rows].sort((a, b) => b.available - a.available)[0];
             if (best) ctx.size8From = warehouseName(best.locationId);
           },
           summary: res => `Size 8 available: ${stockLine(availabilityByLocation(res))}.`,
@@ -267,7 +268,7 @@ const inStock: Story = {
   title: 'It said in stock',
   question: 'Will it actually get here by Friday?',
   summary:
-    'The storefront says a pack is in stock, so the agent promises Friday. The only units are 2,500 miles away. ' +
+    'The storefront says a pack is in stock, so the agent promises Friday. The only units are on the other side of the country. ' +
     'With onX the agent checks where the stock is before it promises, and offers a choice that arrives on time.',
   minutes: 2,
   icps: ['brands', 'oms', 'logistics', 'agents', 'platforms'],
@@ -307,7 +308,7 @@ const inStock: Story = {
         { who: 'note', text: 'Friday comes. No pack.' },
       ],
       caption:
-        'The only Slate Gray packs are in the West warehouse in Nevada. Ground shipping to Brooklyn takes until next Tuesday. ' +
+        'The only Slate Gray packs are in the Portland warehouse in Oregon. Ground shipping to Brooklyn takes until next Tuesday. ' +
         'The agent made a promise the back office could never keep.',
       active: ['agent', 'ucp', 'payment', 'support'],
       blocked: ['wms'],
@@ -323,7 +324,7 @@ const inStock: Story = {
       title: 'With onX',
       mode: 'onx',
       chat: [
-        { who: 'agent', text: ctx => `Slate Gray only ships from Juniper’s West warehouse (${ctx.sgWest ?? 'a few'} left), so it would arrive next Tuesday. Alpine Green is in the East warehouse and arrives Thursday. Want the green one, or wait for gray?` },
+        { who: 'agent', text: ctx => `Slate Gray only ships from Juniper’s Portland warehouse (${ctx.sgPortland ?? 'a few'} left), so it would arrive next Tuesday. Alpine Green is in stock in Asheville and arrives Thursday. Want the green one, or wait for gray?` },
         { who: 'shopper', text: 'Green is fine. Thursday works.' },
       ],
       caption:
@@ -335,8 +336,8 @@ const inStock: Story = {
           system: 'wms', label: 'Where is Slate Gray?', method: 'GET',
           path: () => '/api/onx/inventory?sku=SP45-SG',
           capture: (res, ctx) => {
-            const west = availabilityByLocation(res).find(r => r.locationId === 'WH003');
-            ctx.sgWest = west?.available;
+            const portland = availabilityByLocation(res).find(r => r.locationId === 'WH001');
+            ctx.sgPortland = portland?.available;
           },
           summary: res => `Slate Gray available: ${stockLine(availabilityByLocation(res))}.`,
         },
@@ -404,7 +405,7 @@ const wismo: Story = {
         {
           who: 'agent',
           text: ctx =>
-            `It shipped from Juniper’s ${ctx.shipFrom ?? 'East warehouse'} via ${ctx.carrier ?? 'UPS'}` +
+            `It shipped from Juniper’s ${ctx.shipFrom ?? 'Portland warehouse'} via ${ctx.carrier ?? 'UPS'}` +
             (ctx.tracking ? `, tracking ${ctx.tracking}` : '') +
             `. Order status: ${ctx.orderStatus ?? 'shipped'}.` +
             (ctx.expected ? ` Expected delivery was ${ctx.expected}.` : ''),

@@ -24,8 +24,8 @@ const skuInventory: Record<string, Record<string, { onHand: number; unavailable:
   'WPB-12': { WH001: { onHand: 10, unavailable: 0 }, WH002: { onHand: 8, unavailable: 1 }, WH003: { onHand: 4, unavailable: 0 } },
   // Summit Pack 45L
   'SP45-AG': { WH001: { onHand: 35, unavailable: 5 }, WH002: { onHand: 28, unavailable: 0 }, WH003: { onHand: 15, unavailable: 2 } },
-  // Slate Gray is sold out at the East and Central warehouses (used by the "In stock?" story on /story)
-  'SP45-SG': { WH001: { onHand: 0, unavailable: 0 }, WH002: { onHand: 2, unavailable: 2 }, WH003: { onHand: 12, unavailable: 0 } },
+  // Slate Gray only has sellable stock in Portland (used by the "It said in stock" story on /story)
+  'SP45-SG': { WH001: { onHand: 12, unavailable: 0 }, WH002: { onHand: 2, unavailable: 2 }, WH003: { onHand: 0, unavailable: 0 } },
   // Day Pack 22L
   'DP22-SB': { WH001: { onHand: 40, unavailable: 2 }, WH002: { onHand: 30, unavailable: 1 }, WH003: { onHand: 18, unavailable: 0 } },
   'DP22-GR': { WH001: { onHand: 35, unavailable: 1 }, WH002: { onHand: 28, unavailable: 0 }, WH003: { onHand: 16, unavailable: 1 } },

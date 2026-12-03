@@ -25,7 +25,7 @@ export const SYSTEMS: Record<SystemId, SystemInfo> = {
   payment: { id: 'payment', name: 'Payment', detail: 'AP2, wallet or card processor', zone: 'public' },
   onx: { id: 'onx', name: 'onX', detail: 'One language for the back office', zone: 'private' },
   oms: { id: 'oms', name: 'Order management', detail: 'OMS: the order of record', zone: 'private' },
-  wms: { id: 'wms', name: 'Warehouses and 3PLs', detail: 'East, Central and West', zone: 'private' },
+  wms: { id: 'wms', name: 'Warehouses and 3PLs', detail: 'Portland, Denver, Asheville', zone: 'private' },
   carrier: { id: 'carrier', name: 'Carriers', detail: 'UPS, FedEx, USPS', zone: 'private' },
   support: { id: 'support', name: 'Customer service', detail: 'Tickets, emails, phone calls', zone: 'private' },
 };
@@ -34,9 +34,9 @@ export const PUBLIC_ROW: SystemId[] = ['agent', 'ucp', 'payment'];
 export const PRIVATE_ROW: SystemId[] = ['onx', 'oms', 'wms', 'carrier', 'support'];
 
 export const WAREHOUSES: Record<string, { name: string; place: string }> = {
-  WH001: { name: 'East warehouse', place: 'New Jersey' },
-  WH002: { name: 'Central warehouse', place: 'Texas' },
-  WH003: { name: 'West warehouse', place: 'Nevada' },
+  WH001: { name: 'Portland warehouse', place: 'Oregon' },
+  WH002: { name: 'Denver warehouse', place: 'Colorado' },
+  WH003: { name: 'Asheville warehouse', place: 'North Carolina' },
 };
 
 export function warehouseName(locationId: string): string {

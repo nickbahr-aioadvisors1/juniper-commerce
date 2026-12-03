@@ -67,7 +67,7 @@ Add a `Story` to `src/lib/story/stories.ts`. Steps are plain data: chat bubbles,
 
 - **onX update-order accepts `lineItems`** to replace an order's lines, with totals recalculated (`src/lib/data/pricing.ts`). This works in memory, SQLite and Postgres modes, and the size swap needs it.
 - **Demo-mode data is now shared across API routes** (`globalThis` store in `providers/memory.ts`). Before this, an order created through `/api/ucp/checkout` was invisible to `/api/onx/orders/*`, because Next.js bundles each route separately.
-- **Seed inventory:** Summit Pack 45L Slate Gray is sold out in the East and Central warehouses, for the "in stock" story.
+- **Seed inventory:** Summit Pack 45L Slate Gray has sellable stock only in Portland (WH001), far from the Brooklyn shopper,, for the "in stock" story.
 - **Homepage and nav** now point to `/story` first. The storefront, playground, docs and conformance pages are unchanged.
 
 ## Sources
